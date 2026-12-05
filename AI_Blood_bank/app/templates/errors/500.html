@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Server error{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <h1 class="display-4 text-danger">500</h1>
+  <h4>Something went wrong</h4>
+  <p class="text-muted">The problem has been logged. Please try again, or contact an administrator if it persists.</p>
+  <a class="btn btn-danger" href="{{ url_for('home.home') }}">Return home</a>
+</div>
+{% endblock %}

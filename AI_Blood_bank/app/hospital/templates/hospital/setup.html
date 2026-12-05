@@ -1,0 +1,22 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Register your hospital{% endblock %}
+{% block content %}
+<div class="container-fluid py-4"><div class="row justify-content-center"><div class="col-lg-6">
+  <div class="card shadow border-0">
+    <div class="card-header bg-danger text-white"><h4 class="mb-0"><i class="bi bi-hospital"></i> Register your hospital</h4></div>
+    <div class="card-body">
+      <p class="text-muted">Your login is not linked to a hospital yet. Enter the hospital's official details. The blood bank verifies them before requests can be raised. If your hospital is already registered, use the same registration number to join it.</p>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {% for f, label in [(form.name,'Hospital name'),(form.registration_no,'Registration number'),(form.city,'City')] %}
+        <div class="mb-3"><label class="form-label fw-semibold" for="{{ f.id }}">{{ label }}</label>
+          {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+          {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+        {% endfor %}
+        <div class="mb-3"><label class="form-label fw-semibold" for="address">Address</label>{{ form.address(class="form-control", rows=3) }}</div>
+        <button class="btn btn-danger" type="submit"><i class="bi bi-send"></i> Submit for verification</button>
+      </form>
+    </div>
+  </div>
+</div></div></div>
+{% endblock %}

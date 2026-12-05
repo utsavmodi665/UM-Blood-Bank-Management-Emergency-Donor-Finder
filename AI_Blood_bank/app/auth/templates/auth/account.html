@@ -1,0 +1,48 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}My Account{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold text-danger"><i class="bi bi-person-circle"></i> My Account</h2>
+  <p class="text-muted">Profile details and password.</p>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card shadow border-0">
+        <div class="card-header bg-danger text-white"><h5 class="mb-0">Profile</h5></div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Name</dt><dd class="col-sm-8">{{ current_user.full_name }}</dd>
+            <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ current_user.email }}</dd>
+            <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ current_user.phone or '—' }}</dd>
+            <dt class="col-sm-4">Role</dt><dd class="col-sm-8">{{ current_user.role.name }}</dd>
+            <dt class="col-sm-4">Last login</dt><dd class="col-sm-8">{{ current_user.last_login_at.strftime('%d %b %Y %H:%M UTC') if current_user.last_login_at else '—' }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card shadow border-0">
+        <div class="card-header bg-danger text-white"><h5 class="mb-0">Change Password</h5></div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              <label class="form-label" for="current_password">Current password</label>
+              {{ form.current_password(class="form-control", autocomplete="current-password") }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="new_password">New password</label>
+              {{ form.new_password(class="form-control", autocomplete="new-password") }}
+              <div class="form-text">At least 8 characters with a letter and a number.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="confirm_password">Confirm new password</label>
+              {{ form.confirm_password(class="form-control", autocomplete="new-password") }}
+            </div>
+            <button class="btn btn-danger" type="submit"><i class="bi bi-key"></i> Change password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

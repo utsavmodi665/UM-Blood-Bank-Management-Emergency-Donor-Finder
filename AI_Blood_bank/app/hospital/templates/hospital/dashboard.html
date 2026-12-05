@@ -1,0 +1,58 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import status_badge with context %}
+{% block title %}Hospital Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="fw-bold text-danger"><i class="bi bi-hospital"></i> {{ hospital.name }}</h2>
+      <p class="text-muted mb-0">{{ hospital.city or '' }} &middot; Reg. {{ hospital.registration_no or '—' }} &middot;
+        <span class="badge {{ 'bg-success' if hospital.status == 'Active' else 'bg-warning text-dark' if hospital.status == 'Pending' else 'bg-danger' }}">{{ hospital.status }}</span></p>
+    </div>
+    <a class="btn btn-danger btn-lg {{ 'disabled' if hospital.status != 'Active' else '' }}" href="{{ url_for('hospital.request_new') }}"><i class="bi bi-plus-circle"></i> New blood request</a>
+  </div>
+  {% include "hospital/_banner.html" %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Total</h6><h2>{{ stats.total }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Open</h6><h2 class="text-warning">{{ stats.open }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Open emergencies</h6><h2 class="text-danger">{{ stats.emergencies }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Issued</h6><h2 class="text-success">{{ stats.issued }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Units this month</h6><h2>{{ stats.units_month }}</h2></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Rejected</h6><h2 class="text-secondary">{{ stats.rejected }}</h2></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <div class="card shadow border-0 h-100">
+        <div class="card-header bg-danger text-white d-flex justify-content-between"><h5 class="mb-0">Recent requests</h5><a class="text-white" href="{{ url_for('hospital.requests') }}">View all</a></div>
+        <div class="card-body"><div class="table-responsive"><table class="table align-middle mb-0">
+          <thead><tr><th>Ref</th><th>Patient</th><th>Blood</th><th>Units</th><th>Priority</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for r in recent %}
+            <tr><td><a href="{{ url_for('hospital.request_view', id=r.id) }}">{{ r.reference }}</a></td><td>{{ r.patient_name }}</td>
+                <td><span class="badge bg-danger">{{ r.blood_group }}</span> <small class="text-muted">{{ r.component }}</small></td><td>{{ r.units }}</td>
+                <td>{{ r.priority }}</td><td>{{ status_badge(r.status) }}</td></tr>
+          {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No requests yet. Raise your first request when blood is needed.</td></tr>{% endfor %}
+          </tbody></table></div></div>
+      </div>
+    </div>
+    <div class="col-xl-4">
+      <div class="card shadow border-0 h-100">
+        <div class="card-header bg-danger text-white d-flex justify-content-between"><h5 class="mb-0">Whole-blood availability</h5><a class="text-white" href="{{ url_for('hospital.availability') }}">Details</a></div>
+        <div class="card-body">
+          <div class="row g-2">
+            {% for g, st in availability.items() %}
+            <div class="col-6 col-md-3 col-xl-6"><div class="border rounded p-2 text-center">
+              <div class="fw-bold fs-5">{{ g }}</div>
+              <span class="badge {{ 'bg-success' if st == 'Available' else 'bg-warning text-dark' if st == 'Limited' else 'bg-secondary' }}">{{ st }}</span>
+            </div></div>
+            {% endfor %}
+          </div>
+          <p class="small text-muted mt-3 mb-0">Availability is indicative. A request is confirmed only when the blood bank issues the units.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

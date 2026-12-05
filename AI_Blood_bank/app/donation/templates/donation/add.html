@@ -1,0 +1,46 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Record Donation{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center"><div class="col-lg-7">
+    <div class="card shadow border-0">
+      <div class="card-header bg-danger text-white"><h4 class="mb-0"><i class="bi bi-heart-pulse"></i> Record Donation</h4></div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.donor_id.label(class="form-label fw-semibold") }}
+            {{ form.donor_id(class="form-select" + (" is-invalid" if form.donor_id.errors else "")) }}
+            {% for e in form.donor_id.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            <div class="form-text">Eligibility (age, weight, minimum interval since last donation) is checked on save.</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.donation_date.label(class="form-label fw-semibold") }}
+              {{ form.donation_date(class="form-control" + (" is-invalid" if form.donation_date.errors else ""), type="date") }}
+              {% for e in form.donation_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3 mb-3">
+              {{ form.units.label(class="form-label fw-semibold") }}
+              {{ form.units(class="form-control" + (" is-invalid" if form.units.errors else ""), min=1, max=2) }}
+              {% for e in form.units.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3 mb-3">
+              {{ form.component.label(class="form-label fw-semibold") }}
+              {{ form.component(class="form-select") }}
+            </div>
+          </div>
+          <div class="mb-3">
+            {{ form.notes.label(class="form-label fw-semibold") }}
+            {{ form.notes(class="form-control", maxlength=300) }}
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-danger" type="submit"><i class="bi bi-check-circle"></i> Record donation</button>
+            <a class="btn btn-secondary" href="{{ url_for('donation.index') }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import status_badge with context %}
+{% block title %}{{ hospital.name }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div><h2 class="fw-bold text-danger"><i class="bi bi-hospital"></i> {{ hospital.name }}</h2>
+      <span class="badge {{ 'bg-success' if hospital.status == 'Active' else 'bg-warning text-dark' if hospital.status == 'Pending' else 'bg-secondary' }}">{{ hospital.status }}</span></div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-warning" href="{{ url_for('hospital.edit', id=hospital.id) }}"><i class="bi bi-pencil-square"></i> Edit</a>
+      <form method="post" action="{{ url_for('hospital.set_status', id=hospital.id) }}" data-confirm="Change status of {{ hospital.name }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if hospital.status != 'Active' %}<input type="hidden" name="status" value="Active"><button class="btn btn-success" type="submit"><i class="bi bi-patch-check"></i> Verify / activate</button>
+        {% else %}<input type="hidden" name="status" value="Suspended"><button class="btn btn-secondary" type="submit"><i class="bi bi-slash-circle"></i> Suspend</button>{% endif %}
+      </form>
+      <a class="btn btn-outline-secondary" href="{{ url_for('hospital.index') }}">Back</a>
+    </div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card shadow border-0 mb-4"><div class="card-header bg-danger text-white"><h5 class="mb-0">Details</h5></div>
+        <div class="card-body"><dl class="row mb-0">
+          <dt class="col-sm-5">Registration no.</dt><dd class="col-sm-7">{{ hospital.registration_no or '—' }}</dd>
+          <dt class="col-sm-5">City</dt><dd class="col-sm-7">{{ hospital.city or '—' }}</dd>
+          <dt class="col-sm-5">Address</dt><dd class="col-sm-7">{{ hospital.address or '—' }}</dd>
+          <dt class="col-sm-5">Contact person</dt><dd class="col-sm-7">{{ hospital.contact_person or '—' }}</dd>
+          <dt class="col-sm-5">Phone</dt><dd class="col-sm-7">{{ hospital.contact_number or '—' }}</dd>
+          <dt class="col-sm-5">Emergency</dt><dd class="col-sm-7">{{ hospital.emergency_contact or '—' }}</dd>
+          <dt class="col-sm-5">Email</dt><dd class="col-sm-7">{{ hospital.email or '—' }}</dd>
+          <dt class="col-sm-5">Verified</dt><dd class="col-sm-7">{{ hospital.verified_at.strftime('%d %b %Y') if hospital.verified_at else 'Not yet' }}</dd>
+        </dl></div></div>
+      <div class="card shadow border-0"><div class="card-header bg-danger text-white"><h5 class="mb-0">Hospital accounts</h5></div>
+        <ul class="list-group list-group-flush">
+          {% for u in team %}<li class="list-group-item d-flex justify-content-between"><span>{{ u.full_name }}<br><small class="text-muted">{{ u.email }}</small></span>
+            <span class="badge {{ 'bg-success' if u.is_active else 'bg-warning text-dark' }} align-self-center">{{ 'Active' if u.is_active else 'Pending' }}</span></li>
+          {% else %}<li class="list-group-item text-muted">No accounts linked.</li>{% endfor %}
+        </ul></div>
+    </div>
+    <div class="col-lg-7">
+      <div class="row g-3 mb-4">
+        {% for label, key in [('Issued','Issued'),('Pending','Pending'),('Waiting','Waiting for Donor'),('Rejected','Rejected')] %}
+        <div class="col-6 col-md-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">{{ label }}</h6><h3>{{ counts.get(key, 0) }}</h3></div></div></div>
+        {% endfor %}
+      </div>
+      <div class="card shadow border-0"><div class="card-header bg-danger text-white"><h5 class="mb-0">Recent requests</h5></div>
+        <div class="card-body"><div class="table-responsive"><table class="table align-middle mb-0">
+          <thead><tr><th>Ref</th><th>Patient</th><th>Blood</th><th>Units</th><th>Status</th></tr></thead>
+          <tbody>{% for r in recent %}<tr><td><a href="{{ url_for('blood_request.view', id=r.id) }}">{{ r.reference }}</a></td><td>{{ r.patient_name }}</td>
+            <td><span class="badge bg-danger">{{ r.blood_group }}</span> {{ r.component }}</td><td>{{ r.units }}</td><td>{{ status_badge(r.status) }}</td></tr>
+          {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No requests from this hospital.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

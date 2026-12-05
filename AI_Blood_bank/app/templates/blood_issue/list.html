@@ -1,0 +1,55 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager, select_filter with context %}
+{% block title %}Blood Issues{% endblock %}
+{% block content %}
+{% set role = current_user.role.name|lower %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold text-danger"><i class="bi bi-droplet-half"></i> Blood Issues</h2>
+      <p class="text-muted mb-0">Dispensing records. Issues from approved requests are created automatically.</p>
+    </div>
+    {% if role in ['admin', 'blood bank'] %}
+    <a href="{{ url_for('blood_issue.add') }}" class="btn btn-danger"><i class="bi bi-plus-circle"></i> Issue Blood</a>
+    {% endif %}
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4"><div class="card bg-danger text-white"><div class="card-body text-center"><h6>Total issues</h6><h2>{{ stats.total }}</h2></div></div></div>
+    <div class="col-6 col-md-4"><div class="card bg-success text-white"><div class="card-body text-center"><h6>Units issued</h6><h2>{{ stats.units }}</h2></div></div></div>
+    <div class="col-6 col-md-4"><div class="card bg-primary text-white"><div class="card-body text-center"><h6>Patients served</h6><h2>{{ stats.patients }}</h2></div></div></div>
+  </div>
+  <div class="card shadow-sm mb-4"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md"><label class="form-label small text-muted mb-1" for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Patient, hospital or issuer" maxlength="100"></div>
+      {{ select_filter('blood_group', 'Blood group', blood_groups, filters.blood_group) }}
+      {{ select_filter('component', 'Component', components, filters.component) }}
+      <div class="col-auto"><button class="btn btn-danger" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('blood_issue.index') }}">Reset</a></div>
+    </form>
+  </div></div>
+  <div class="card shadow border-0">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-table"></i> Issued blood</h5></div>
+    <div class="card-body">
+      {% if issues %}
+      <div class="table-responsive"><table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>ID</th><th>Patient</th><th>Hospital</th><th>Group</th><th>Component</th><th>Units</th><th>Date</th><th class="text-center">Actions</th></tr></thead>
+        <tbody>
+        {% for issue in issues %}
+        <tr><td>{{ issue.id }}</td><td><strong>{{ issue.patient_name }}</strong></td><td>{{ issue.hospital_name or '—' }}</td>
+            <td><span class="badge bg-danger">{{ issue.blood_group }}</span></td><td>{{ issue.component }}</td><td>{{ issue.units }}</td>
+            <td>{{ issue.issue_date.strftime('%d-%m-%Y') if issue.issue_date else 'N/A' }}</td>
+            <td class="text-center text-nowrap">
+              <a href="{{ url_for('blood_issue.view', id=issue.id) }}" class="btn btn-info btn-sm text-white" title="View"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('blood_issue.print_report', id=issue.id) }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener" title="Print"><i class="bi bi-printer"></i></a>
+            </td></tr>
+        {% endfor %}
+        </tbody></table></div>
+      {{ pager(pagination) }}
+      {% else %}
+      <div class="text-center py-5 text-muted"><img src="{{ url_for('static', filename='images/logo.png') }}" width="80" class="mb-3" alt="Logo"><h5>No blood issues found</h5></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

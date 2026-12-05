@@ -1,0 +1,215 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}Edit Donor{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-warning">
+                <i class="bi bi-pencil-square"></i>
+                Edit Donor
+            </h2>
+
+            <p class="text-muted mb-0">
+                Update donor information and availability.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('donor.index') }}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Back
+
+        </a>
+
+    </div>
+
+    <!-- Edit Form -->
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-warning">
+
+            <h5 class="mb-0 text-dark">
+
+                <i class="bi bi-person-vcard-fill"></i>
+                Donor Information
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="row">
+
+                    <!-- Blood Group -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+
+                            <i class="bi bi-droplet-fill text-danger"></i>
+                            Blood Group
+
+                        </label>
+
+                        {{ form.blood_group(class="form-select") }}
+
+                    </div>
+
+                    <!-- Gender -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+
+                            <i class="bi bi-gender-ambiguous text-primary"></i>
+                            Gender
+
+                        </label>
+
+                        {{ form.gender(class="form-select") }}
+
+                    </div>
+
+                    <!-- Age -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+
+                            <i class="bi bi-person-fill text-success"></i>
+                            Age
+
+                        </label>
+
+                        {{ form.age(class="form-control",
+                        placeholder="Enter age") }}
+
+                    </div>
+
+                    <!-- Weight -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+
+                            <i class="bi bi-speedometer2 text-warning"></i>
+                            Weight (kg)
+
+                        </label>
+
+                        {{ form.weight(class="form-control",
+                        placeholder="Enter weight") }}
+
+                    </div>
+
+                    <!-- City -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            City
+
+                        </label>
+
+                        {{ form.city(class="form-control",
+                        placeholder="Enter city") }}
+
+                    </div>
+
+                    <!-- Last Donation -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+
+                            <i class="bi bi-calendar-heart text-primary"></i>
+                            Last Donation Date
+
+                        </label>
+
+                        {{ form.last_donation(class="form-control",
+                        type="date") }}
+
+                    </div>
+
+                    <!-- Address -->
+
+                    <div class="col-12 mb-3">
+
+                        <label class="form-label fw-semibold">
+
+                            <i class="bi bi-house-door-fill text-success"></i>
+                            Address
+
+                        </label>
+
+                        {{ form.address(class="form-control",
+                        rows="3",
+                        placeholder="Enter complete address") }}
+
+                    </div>
+
+                    <!-- Availability -->
+
+                    <div class="col-12 mb-4">
+
+                        <div class="form-check form-switch">
+
+                            {{ form.available(class="form-check-input") }}
+
+                            <label class="form-check-label fw-semibold">
+
+                                <i class="bi bi-check-circle-fill text-success"></i>
+
+                                Available for Blood Donation
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="text-end">
+
+                    <a href="{{ url_for('donor.index') }}"
+                       class="btn btn-secondary">
+
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+
+                    </a>
+
+                    {{ form.submit(class="btn btn-warning px-4") }}
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

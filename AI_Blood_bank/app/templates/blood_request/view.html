@@ -1,0 +1,196 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}Blood Request Details{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-danger">
+                <i class="bi bi-droplet-half"></i>
+                Blood Request Details
+            </h2>
+            <p class="text-muted mb-0">
+                Complete information about the selected blood request.
+            </p>
+        </div>
+
+        <a href="{{ url_for('blood_request.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-droplet-fill display-5"></i>
+                    <h6 class="mt-2">Blood Group</h6>
+                    <h3>{{ request.blood_group }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-box-seam display-5"></i>
+                    <h6 class="mt-2">Units Required</h6>
+                    <h3>{{ request.units }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-warning">
+                <div class="card-body text-center">
+                    <i class="bi bi-exclamation-triangle-fill display-5"></i>
+                    <h6 class="mt-2">Priority</h6>
+                    {% if request.priority == "Emergency" %}
+                        <span class="badge bg-danger fs-6">Emergency</span>
+                    {% elif request.priority == "High" %}
+                        <span class="badge bg-warning text-dark fs-6">High</span>
+                    {% else %}
+                        <span class="badge bg-info fs-6">Normal</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle-fill display-5"></i>
+                    <h6 class="mt-2">Status</h6>
+                    {% if request.status == "Approved" %}
+                        <span class="badge bg-success fs-6">Approved</span>
+                    {% elif request.status == "Issued" %}
+                        <span class="badge bg-light text-primary fs-6">Issued</span>
+                    {% elif request.status == "Rejected" %}
+                        <span class="badge bg-danger fs-6">Rejected</span>
+                    {% elif request.status == "Waiting for Donor" %}
+                        <span class="badge bg-warning text-dark fs-6">Waiting</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">Pending</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Card -->
+    <div class="card shadow border-0">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-file-earmark-medical-fill"></i>
+                Request Information
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <tbody>
+                    <tr>
+                        <th width="30%">
+                            <i class="bi bi-person-fill text-primary"></i>
+                            Patient Name
+                        </th>
+                        <td>{{ request.patient_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <i class="bi bi-hospital-fill text-danger"></i>
+                            Hospital
+                        </th>
+                        <td>{{ request.hospital_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <i class="bi bi-person-badge-fill text-success"></i>
+                            Doctor Name
+                        </th>
+                        <td>{{ request.doctor_name or "N/A" }}</td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <i class="bi bi-telephone-fill text-info"></i>
+                            Contact Number
+                        </th>
+                        <td>{{ request.contact_number or "N/A" }}</td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <i class="bi bi-calendar-event-fill text-warning"></i>
+                            Required Date
+                        </th>
+                        <td>{{ request.required_date or "N/A" }}</td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <i class="bi bi-chat-left-text-fill text-secondary"></i>
+                            Remarks
+                        </th>
+                        <td>
+                            {% if request.remarks %}
+                                {{ request.remarks }}
+                            {% else %}
+                                <span class="text-muted">No remarks available.</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>
+                            <i class="bi bi-clock-history text-primary"></i>
+                            Requested On
+                        </th>
+                        <td>
+                            {{ request.created_at.strftime('%d-%m-%Y %I:%M %p') if request.created_at else "N/A" }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+        {% if request.decision_note or request.decided_at %}
+        <div class="card-body border-top">
+            <h6 class="text-muted">Blood bank decision</h6>
+            <p class="mb-1">{{ request.decision_note or 'No note.' }}</p>
+            <small class="text-muted">{{ request.decided_by.full_name if request.decided_by else '' }}{% if request.decided_at %} &middot; {{ request.decided_at.strftime('%d %b %Y %H:%M') }} UTC{% endif %}</small>
+        </div>
+        {% endif %}
+        <div class="card-body border-top">
+            <small class="text-muted">Reference {{ request.reference }} &middot; Component: <strong>{{ request.component }}</strong>{% if request.hospital %} &middot; Hospital: {{ request.hospital.name }}{% endif %}</small>
+        </div>
+        <!-- Action Footer -->
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <a href="{{ url_for('blood_request.index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+
+            {% set role = current_user.role.name|lower %}
+            {% if request.status in ["Pending", "Waiting for Donor"] %}
+                {% if role in ["admin", "blood bank"] %}
+                <a href="{{ url_for('ai.recommend', id=request.id) }}" class="btn btn-primary"><i class="bi bi-cpu"></i> Donor matches</a>
+                <form method="post" action="{{ url_for('blood_request.approve', id=request.id) }}" class="d-inline" data-confirm="Approve and issue this blood?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Approve</button>
+                </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('blood_request.reject', id=request.id) }}" class="d-inline" {% if role in ['admin', 'blood bank'] %}data-prompt="Reason for rejecting this request (shown to the requester):"{% else %}data-confirm="Cancel this request?"{% endif %}>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle"></i> {{ 'Reject' if role in ["admin", "blood bank"] else 'Cancel request' }}</button>
+                </form>
+                <a href="{{ url_for('blood_request.edit', id=request.id) }}" class="btn btn-warning"><i class="bi bi-pencil-square"></i> Edit</a>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}Add Blood Stock{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-success">
+                <i class="bi bi-droplet-fill"></i>
+                Add Blood Stock
+            </h2>
+            <p class="text-muted mb-0">
+                Add new blood inventory details to the system.
+            </p>
+        </div>
+
+        <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Inventory
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-plus-circle"></i>
+                Blood Stock Information
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="row">
+
+                    <!-- Blood Group -->
+                    <div class="col-md-6 mb-3">
+                        {{ form.blood_group.label(class="form-label fw-semibold") }}
+                        {{ form.blood_group(class="form-select") }}
+                    </div>
+
+                    <!-- Component -->
+                    <div class="col-md-6 mb-3">
+                        {{ form.component.label(class="form-label fw-semibold") }}
+                        {{ form.component(class="form-select") }}
+                    </div>
+
+                    <!-- Units -->
+                    <div class="col-md-6 mb-3">
+                        {{ form.units.label(class="form-label fw-semibold") }}
+                        {{ form.units(class="form-control", placeholder="Enter available units") }}
+                    </div>
+
+                    <!-- Expiry Date -->
+                    <div class="col-md-6 mb-3">
+                        {{ form.expiry_date.label(class="form-label fw-semibold") }}
+                        {{ form.expiry_date(class="form-control", type="date") }}
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="text-end">
+
+                    <a href="{{ url_for('inventory.index') }}"
+                       class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+                    </a>
+
+                    {{ form.submit(class="btn btn-success px-4") }}
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

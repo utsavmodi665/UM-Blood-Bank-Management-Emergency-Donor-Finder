@@ -1,0 +1,124 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}Issue Blood{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-success">
+                <i class="bi bi-droplet-half"></i>
+                Issue Blood
+            </h2>
+            <p class="text-muted mb-0">
+                Record a new blood issue for a patient.
+            </p>
+        </div>
+
+        <a href="{{ url_for('blood_issue.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+    </div>
+
+<!-- Form Card -->
+    <div class="card shadow border-0">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-file-earmark-medical-fill"></i>
+                Blood Issue Form
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row">
+                    <!-- Patient Name -->
+                    <div class="col-md-6 mb-3">
+                        {{ form.patient_name.label(class="form-label fw-semibold") }}
+                        {{ form.patient_name(class="form-control" + (" is-invalid" if form.patient_name.errors else ""), placeholder="Enter patient name") }}
+                        {% for error in form.patient_name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Hospital Name -->
+                    <div class="col-md-6 mb-3">
+                        {{ form.hospital_name.label(class="form-label fw-semibold") }}
+                        {{ form.hospital_name(class="form-control" + (" is-invalid" if form.hospital_name.errors else ""), placeholder="Enter hospital name") }}
+                        {% for error in form.hospital_name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Blood Group -->
+                    <div class="col-md-4 mb-3">
+                        {{ form.blood_group.label(class="form-label fw-semibold") }}
+                        {{ form.blood_group(class="form-select" + (" is-invalid" if form.blood_group.errors else "")) }}
+                        {% for error in form.blood_group.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Component -->
+                    <div class="col-md-4 mb-3">
+                        {{ form.component.label(class="form-label fw-semibold") }}
+                        {{ form.component(class="form-select" + (" is-invalid" if form.component.errors else "")) }}
+                        {% for error in form.component.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Units -->
+                    <div class="col-md-4 mb-3">
+                        {{ form.units.label(class="form-label fw-semibold") }}
+                        {{ form.units(class="form-control" + (" is-invalid" if form.units.errors else ""), placeholder="Units", min="1") }}
+                        {% for error in form.units.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Issued By (taken from the signed-in user, not editable) -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Issued By</label>
+                        <input class="form-control" type="text" value="{{ current_user.full_name }}" readonly>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Information Box -->
+                <div class="alert alert-info d-flex align-items-center">
+                    <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                    <div>
+                        <h6 class="mb-1 fw-bold">Verification Notice</h6>
+                        <ul class="mb-0 ps-3">
+                            <li>Verify the patient requisition identity and clinical record prior to allocation[cite: 82].</li>
+                            <li>Confirm that the required blood group units are present in active storage[cite: 82].</li>
+                            <li>Units are deducted using First-In, First-Out (FIFO) shelf-life allocation[cite: 35].</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="text-end">
+                    <a href="{{ url_for('blood_issue.index') }}" class="btn btn-secondary me-2">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-check2-circle"></i> Issue Blood
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager, search_bar with context %}
+{% block title %}Donations{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold text-danger"><i class="bi bi-heart-pulse"></i> Donations</h2>
+      <p class="text-muted mb-0">Each recorded donation adds stock to inventory and updates the donor's last-donation date.</p>
+    </div>
+    <a class="btn btn-danger" href="{{ url_for('donation.add') }}"><i class="bi bi-plus-circle"></i> Record donation</a>
+  </div>
+  {{ search_bar(q, "Donor name") }}
+  <div class="card shadow border-0">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0">Donation records</h5></div>
+    <div class="card-body">
+      <div class="table-responsive"><table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>Date</th><th>Donor</th><th>Group</th><th>Component</th><th>Units</th><th>Recorded by</th></tr></thead>
+        <tbody>
+        {% for d in donations %}
+          <tr><td>{{ d.donation_date.strftime('%d %b %Y') if d.donation_date else '—' }}</td>
+              <td><strong>{{ d.donor.user.full_name }}</strong></td>
+              <td><span class="badge bg-danger">{{ d.donor.blood_group }}</span></td>
+              <td>{{ d.component or 'Whole Blood' }}</td><td>{{ d.units }}</td>
+              <td>{{ d.recorded_by.full_name if d.recorded_by else '—' }}</td></tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-5">No donations recorded yet.</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+      {{ pager(pagination) }}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container-fluid">
+        <button class="btn btn-outline-danger sidebar-toggle me-2" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
+            <i class="bi bi-list"></i>
+        </button>
+        <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home.home') }}">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="UM Blood Bank" width="45" height="45" class="me-3 rounded-circle border">
+            <div class="d-none d-sm-block">
+                <h5 class="mb-0 fw-bold text-danger">UM Blood Bank</h5>
+                <small class="text-secondary">{{ 'Hospital Portal' if current_user.role.name|lower == 'hospital' else 'Blood Bank Management System' }}</small>
+            </div>
+        </a>
+        <div class="ms-auto d-flex align-items-center">
+            <a href="{{ url_for('notifications.index') }}" class="btn btn-link text-secondary position-relative me-2" title="Notifications" aria-label="Notifications">
+                <i class="bi bi-bell fs-5"></i>
+                {% if unread_notifications %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_notifications }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('auth.account') }}" class="me-3 fw-semibold text-secondary text-decoration-none d-none d-md-inline">
+                <i class="bi bi-person-circle text-danger"></i> {{ current_user.full_name }}
+                <span class="badge bg-light text-secondary border">{{ current_user.role.name }}</span>
+            </a>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm" data-no-lock>
+                    <i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Logout</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>

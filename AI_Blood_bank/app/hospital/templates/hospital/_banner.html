@@ -1,0 +1,8 @@
+{% if hospital.status == 'Pending' %}
+<div class="alert alert-warning d-flex align-items-start gap-2"><i class="bi bi-hourglass-split fs-4"></i>
+  <div><strong>Awaiting verification.</strong> The blood bank is verifying <em>{{ hospital.name }}</em> (reg. {{ hospital.registration_no }}).
+  You can browse stock availability now and raise blood requests as soon as verification is complete.</div></div>
+{% elif hospital.status == 'Suspended' %}
+<div class="alert alert-danger d-flex align-items-start gap-2"><i class="bi bi-slash-circle fs-4"></i>
+  <div><strong>Account suspended.</strong> New requests are disabled. Please contact the blood bank.</div></div>
+{% endif %}

@@ -1,0 +1,32 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager with context %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold text-danger"><i class="bi bi-journal-text"></i> Audit Log</h2>
+  <p class="text-muted">Who did what, and when (times are UTC). Sign-ins, stock changes, issues, approvals and exports are recorded.</p>
+  <div class="card shadow-sm mb-4"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md"><label class="form-label small text-muted mb-1" for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="User, entity or details" maxlength="100"></div>
+      <div class="col-12 col-md-auto"><label class="form-label small text-muted mb-1" for="f_action">Action</label>
+        <select id="f_action" name="action" class="form-select"><option value="">All</option>
+          {% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == filters.action else '' }}>{{ a }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button class="btn btn-danger" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('admin.audit_log') }}">Reset</a></div>
+    </form>
+  </div></div>
+  <div class="card shadow border-0"><div class="card-body">
+    <div class="table-responsive"><table class="table table-sm table-hover align-middle">
+      <thead class="table-light"><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead>
+      <tbody>
+      {% for l in logs %}
+      <tr><td class="text-nowrap">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ l.user_email or '—' }}</td>
+          <td><span class="badge bg-secondary">{{ l.action }}</span></td>
+          <td>{{ l.entity or '' }}{% if l.entity_id %} #{{ l.entity_id }}{% endif %}</td><td>{{ l.details or '' }}</td><td>{{ l.ip_address or '' }}</td></tr>
+      {% else %}<tr><td colspan="6" class="text-center text-muted py-5">No entries.</td></tr>{% endfor %}
+      </tbody></table></div>
+    {{ pager(pagination) }}
+  </div></div>
+</div>
+{% endblock %}

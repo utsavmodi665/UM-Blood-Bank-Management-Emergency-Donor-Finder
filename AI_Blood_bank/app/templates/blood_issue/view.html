@@ -1,0 +1,227 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}Blood Issue Details{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-info">
+                <i class="bi bi-droplet-half"></i>
+                Blood Issue Details
+            </h2>
+
+            <p class="text-muted mb-0">
+                Complete information about the issued blood record.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('blood_issue.index') }}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Back
+
+        </a>
+
+    </div>
+
+    <!-- Summary Cards -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0 bg-danger text-white">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-droplet-fill display-5"></i>
+
+                    <h6 class="mt-2">Blood Group</h6>
+
+                    <h3>{{ issue.blood_group }}</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0 bg-success text-white">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-box-seam display-5"></i>
+
+                    <h6 class="mt-2">Units Issued</h6>
+
+                    <h3>{{ issue.units }}</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0 bg-primary text-white">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-heart-pulse-fill display-5"></i>
+
+                    <h6 class="mt-2">Component</h6>
+
+                    <h5>{{ issue.component }}</h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0 bg-warning">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-check-circle-fill display-5"></i>
+
+                    <h6 class="mt-2">Status</h6>
+
+                    <span class="badge bg-success fs-6">
+
+                        {{ issue.status }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Details -->
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-info text-white">
+
+            <h5 class="mb-0">
+
+                <i class="bi bi-file-earmark-medical-fill"></i>
+
+                Blood Issue Information
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <tbody>
+
+                    <tr>
+                        <th width="30%">Patient Name</th>
+                        <td>{{ issue.patient_name }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Hospital</th>
+                        <td>{{ issue.hospital_name }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Blood Group</th>
+                        <td>
+                            <span class="badge bg-danger">
+                                {{ issue.blood_group }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Blood Component</th>
+                        <td>{{ issue.component }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Units Issued</th>
+                        <td>
+                            <span class="badge bg-success">
+                                {{ issue.units }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Issued By</th>
+                        <td>{{ issue.issued_by }}</td>
+                    </tr>
+
+                    <tr>
+                        <th>Issue Date</th>
+                        <td>
+                            {{ issue.issue_date.strftime('%d-%m-%Y %I:%M %p') if issue.issue_date else 'N/A' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Status</th>
+                        <td>
+                            <span class="badge bg-success fs-6">
+                                {{ issue.status }}
+                            </span>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="card-footer d-flex justify-content-end gap-2">
+
+            <a href="{{ url_for('blood_issue.index') }}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Back
+
+            </a>
+
+            <a href="{{ url_for('blood_issue.print_report', id=issue.id) }}"
+               target="_blank"
+               class="btn btn-primary">
+
+                <i class="bi bi-printer-fill"></i>
+
+                Print Report
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

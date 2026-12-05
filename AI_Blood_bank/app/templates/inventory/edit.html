@@ -1,0 +1,31 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Edit Stock{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center"><div class="col-lg-6">
+    <div class="card shadow border-0">
+      <div class="card-header bg-danger text-white"><h4 class="mb-0"><i class="bi bi-pencil-square"></i> Correct stock record #{{ inventory.id }}</h4></div>
+      <div class="card-body">
+        <p class="text-muted">{{ inventory.blood_group }} &middot; {{ inventory.component }}. Blood group and component cannot be changed. Corrections are written to the audit log.</p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.units.label(class="form-label fw-semibold") }}
+            {{ form.units(class="form-control" + (" is-invalid" if form.units.errors else ""), min=0, max=1000) }}
+            {% for e in form.units.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.expiry_date.label(class="form-label fw-semibold") }}
+            {{ form.expiry_date(class="form-control" + (" is-invalid" if form.expiry_date.errors else ""), type="date") }}
+            {% for e in form.expiry_date.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-danger" type="submit"><i class="bi bi-check-circle"></i> Save</button>
+            <a class="btn btn-secondary" href="{{ url_for('inventory.index') }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

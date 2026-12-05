@@ -1,0 +1,3 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Inventory Details{% endblock %}
+{% block content %}<div class="card"><div class="card-body"><h3>Inventory #{{ inventory.id }}</h3><dl class="row"><dt class="col-sm-3">Blood Group</dt><dd class="col-sm-9">{{ inventory.blood_group }}</dd><dt class="col-sm-3">Component</dt><dd class="col-sm-9">{{ inventory.component }}</dd><dt class="col-sm-3">Units</dt><dd class="col-sm-9">{{ inventory.units }}</dd><dt class="col-sm-3">Expiry</dt><dd class="col-sm-9">{{ inventory.expiry_date or '—' }}</dd></dl><a class="btn btn-secondary" href="{{ url_for('inventory.index') }}">Back</a></div></div>{% endblock %}

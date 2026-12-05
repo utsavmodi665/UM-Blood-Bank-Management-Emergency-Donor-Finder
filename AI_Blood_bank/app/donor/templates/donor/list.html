@@ -1,0 +1,72 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager, select_filter, delete_button with context %}
+{% block title %}Donors{% endblock %}
+{% block content %}
+{% set role = current_user.role.name|lower %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold text-danger"><i class="bi bi-people-fill"></i> {{ 'Donor Management' if role != 'donor' else 'My Donor Profile' }}</h2>
+      <p class="text-muted mb-0">Registered blood donors and their availability.</p>
+    </div>
+    {% if role in ['admin', 'donor'] and (role == 'admin' or not donors) %}
+    <a href="{{ url_for('donor.add') }}" class="btn btn-danger"><i class="bi bi-plus-circle"></i> {{ 'Add Donor' if role == 'admin' else 'Create my profile' }}</a>
+    {% endif %}
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card bg-danger text-white"><div class="card-body text-center"><h6>Total donors</h6><h2>{{ stats.total }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-success text-white"><div class="card-body text-center"><h6>Available</h6><h2>{{ stats.available }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-secondary text-white"><div class="card-body text-center"><h6>Unavailable</h6><h2>{{ stats.unavailable }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-primary text-white"><div class="card-body text-center"><h6>Blood groups</h6><h2>{{ stats.groups }}</h2></div></div></div>
+  </div>
+  {% if role != 'donor' %}
+  <div class="card shadow-sm mb-4"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md"><label class="form-label small text-muted mb-1" for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Donor name or city" maxlength="100"></div>
+      {{ select_filter('blood_group', 'Blood group', blood_groups, filters.blood_group) }}
+      <div class="col-6 col-md-auto"><label class="form-label small text-muted mb-1" for="f_available">Availability</label>
+        <select id="f_available" name="available" class="form-select"><option value="">All</option>
+          <option value="yes" {{ 'selected' if filters.available == 'yes' else '' }}>Available</option>
+          <option value="no" {{ 'selected' if filters.available == 'no' else '' }}>Unavailable</option></select></div>
+      <div class="col-auto"><button class="btn btn-danger" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('donor.index') }}">Reset</a></div>
+    </form>
+  </div></div>
+  {% endif %}
+  <div class="card shadow border-0">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-table"></i> Registered donors</h5></div>
+    <div class="card-body">
+      {% if donors %}
+      <div class="table-responsive"><table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>ID</th><th>Donor</th><th>Group</th><th>Gender</th><th>Age</th><th>City</th><th>Last donation</th><th>Status</th><th class="text-center">Actions</th></tr></thead>
+        <tbody>
+        {% for donor in donors %}
+        <tr>
+          <td>{{ donor.id }}</td>
+          <td><strong>{{ donor.user.full_name }}</strong></td>
+          <td><span class="badge bg-danger fs-6">{{ donor.blood_group }}</span></td>
+          <td>{{ donor.gender or '—' }}</td><td>{{ donor.age or '—' }}</td><td>{{ donor.city or '—' }}</td>
+          <td>{{ donor.last_donation.strftime('%d %b %Y') if donor.last_donation else '—' }}</td>
+          <td>{% if donor.available %}<span class="badge bg-success"><i class="bi bi-check-circle"></i> Available</span>
+              {% else %}<span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Unavailable</span>{% endif %}</td>
+          <td class="text-center text-nowrap">
+            {% if role in ['admin', 'blood bank'] %}
+            <a href="{{ url_for('donation.add', donor_id=donor.id) }}" class="btn btn-success btn-sm" title="Record donation"><i class="bi bi-heart-pulse"></i></a>
+            {% endif %}
+            {% if role == 'admin' or donor.user_id == current_user.id %}
+            <a href="{{ url_for('donor.edit', id=donor.id) }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil-square"></i></a>
+            {% endif %}
+            {% if role == 'admin' %}{{ delete_button(url_for('donor.delete', id=donor.id), 'Delete this donor?') }}{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody></table></div>
+      {{ pager(pagination) }}
+      {% else %}
+      <div class="text-center py-5 text-muted"><img src="{{ url_for('static', filename='images/logo.png') }}" width="80" class="mb-3" alt="Logo"><h5>No donors found</h5></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

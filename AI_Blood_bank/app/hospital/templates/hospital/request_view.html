@@ -1,0 +1,55 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import status_badge with context %}
+{% block title %}{{ r.reference }}{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div><h2 class="fw-bold text-danger">{{ r.reference }} {{ status_badge(r.status) }}</h2>
+      <p class="text-muted mb-0">Raised {{ r.created_at.strftime('%d %b %Y %H:%M') }} UTC</p></div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('hospital.requests') }}"><i class="bi bi-arrow-left"></i> All requests</a>
+  </div>
+  {% if r.status == 'Rejected' %}<div class="alert alert-danger"><strong>Rejected by the blood bank.</strong> {{ r.decision_note or '' }}</div>
+  {% elif r.status == 'Waiting for Donor' %}<div class="alert alert-warning"><strong>Waiting for stock.</strong> The blood bank does not currently have enough units and is arranging donors. Contact them directly for urgent cases.</div>
+  {% elif r.status == 'Issued' %}<div class="alert alert-success"><strong>Blood issued.</strong>
+    {% if issue %}<a href="{{ url_for('hospital.issue_slip', id=issue.id) }}" target="_blank" rel="noopener" class="alert-link">Print issue slip #{{ issue.id }}</a>{% endif %}</div>{% endif %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow border-0">
+        <div class="card-header bg-danger text-white"><h5 class="mb-0">Request details</h5></div>
+        <div class="card-body"><dl class="row mb-0">
+          <dt class="col-sm-4">Patient</dt><dd class="col-sm-8">{{ r.patient_name }}</dd>
+          <dt class="col-sm-4">Doctor</dt><dd class="col-sm-8">{{ r.doctor_name or '—' }}</dd>
+          <dt class="col-sm-4">Blood</dt><dd class="col-sm-8"><span class="badge bg-danger fs-6">{{ r.blood_group }}</span> {{ r.component }} &times; {{ r.units }} unit(s)</dd>
+          <dt class="col-sm-4">Priority</dt><dd class="col-sm-8">{{ r.priority }}</dd>
+          <dt class="col-sm-4">Needed by</dt><dd class="col-sm-8">{{ r.required_date.strftime('%d %b %Y') if r.required_date else '—' }}</dd>
+          <dt class="col-sm-4">Contact</dt><dd class="col-sm-8">{{ r.contact_number or '—' }}</dd>
+          <dt class="col-sm-4">Raised by</dt><dd class="col-sm-8">{{ r.created_by.full_name if r.created_by else '—' }}</dd>
+          <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">{{ r.remarks or '—' }}</dd>
+        </dl></div>
+        {% if can_change %}
+        <div class="card-footer d-flex gap-2 justify-content-end">
+          <a class="btn btn-warning" href="{{ url_for('hospital.request_edit', id=r.id) }}"><i class="bi bi-pencil-square"></i> Edit</a>
+          <form method="post" action="{{ url_for('hospital.request_cancel', id=r.id) }}" data-confirm="Cancel request {{ r.reference }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-secondary" type="submit"><i class="bi bi-x-circle"></i> Cancel request</button></form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card shadow border-0">
+        <div class="card-header bg-danger text-white"><h5 class="mb-0">Progress</h5></div>
+        <div class="card-body">
+          <ul class="timeline">
+            {% for e in timeline %}
+            <li class="{{ e.kind }}"><div class="fw-semibold">{{ e.title }}</div>
+              {% if e.text %}<div>{{ e.text }}</div>{% endif %}
+              <small class="text-muted">{{ e.when.strftime('%d %b %Y %H:%M') }} UTC</small></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

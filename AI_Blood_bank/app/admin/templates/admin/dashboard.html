@@ -1,0 +1,374 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold">
+            Welcome System Administrator
+        </h2>
+
+        <p class="text-muted">
+            AI Blood Bank Management & Donor Finder Dashboard
+        </p>
+
+    </div>
+
+    <!-- Statistics -->
+
+
+    {% if pending_hospitals or pending_accounts or low_stock_groups or expiring or expired_units %}
+    <div class="row g-3 mb-4">
+        {% if pending_hospitals %}
+        <div class="col-md-6 col-xl-3"><div class="alert alert-info mb-0 h-100"><i class="bi bi-hospital"></i>
+            <strong>{{ pending_hospitals }}</strong> hospital(s) awaiting verification &mdash; <a href="{{ url_for('hospital.index', status='Pending') }}">verify</a></div></div>
+        {% endif %}
+        {% if pending_accounts %}
+        <div class="col-md-6 col-xl-3"><div class="alert alert-warning mb-0 h-100"><i class="bi bi-person-exclamation"></i>
+            <strong>{{ pending_accounts }}</strong> inactive account(s) &mdash; <a href="{{ url_for('admin.users', state='inactive') }}">review</a></div></div>
+        {% endif %}
+        {% if low_stock_groups %}
+        <div class="col-md-6 col-xl-3"><div class="alert alert-danger mb-0 h-100"><i class="bi bi-droplet"></i>
+            Low whole-blood stock: {% for g, n in low_stock_groups %}<strong>{{ g }}</strong> ({{ n }}){{ ', ' if not loop.last }}{% endfor %}</div></div>
+        {% endif %}
+        {% if expiring %}
+        <div class="col-md-6 col-xl-3"><div class="alert alert-warning mb-0 h-100"><i class="bi bi-hourglass-split"></i>
+            <strong>{{ expiring|length }}</strong> stock record(s) expire soon &mdash; <a href="{{ url_for('inventory.index', state='expiring') }}">view</a></div></div>
+        {% endif %}
+        {% if expired_units %}
+        <div class="col-md-6 col-xl-3"><div class="alert alert-danger mb-0 h-100"><i class="bi bi-exclamation-triangle"></i>
+            <strong>{{ expired_units }}</strong> expired unit(s) on record &mdash; <a href="{{ url_for('inventory.index', state='expired') }}">review</a></div></div>
+        {% endif %}
+    </div>
+    {% endif %}
+    <div class="row g-3">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow bg-danger text-white">
+
+                <div class="card-body">
+
+                    <h6>Total Donors</h6>
+
+                    <h2>{{ total_donors }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow bg-primary text-white">
+
+                <div class="card-body">
+
+                    <h6>Patients</h6>
+
+                    <h2>{{ total_patients }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow bg-success text-white">
+
+                <div class="card-body">
+
+                    <h6>Blood Requests</h6>
+
+                    <h2>{{ total_requests }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card border-0 shadow bg-warning">
+
+                <div class="card-body">
+
+                    <h6>Hospitals</h6>
+
+                    <h2>{{ total_hospitals }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br>
+
+    <div class="row g-3">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body">
+
+                    <h6>Blood Banks</h6>
+
+                    <h2>{{ total_blood_banks }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body">
+
+                    <h6>Available Donors</h6>
+
+                    <h2>{{ available_donors }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body">
+
+                    <h6>Pending Requests</h6>
+
+                    <h2>{{ pending_requests }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body">
+
+                    <h6>Low Inventory</h6>
+
+                    <h2>{{ low_stock }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br>
+
+    <!-- Blood Request Status -->
+
+    <div class="row">
+
+        <div class="col-lg-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-primary text-white">
+
+                    Blood Request Status
+
+                </div>
+
+                <div class="card-body">
+
+                    <table class="table">
+
+                        <tr>
+
+                            <th>Pending</th>
+
+                            <td>{{ pending_requests }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Approved</th>
+
+                            <td>{{ approved_requests }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Rejected</th>
+
+                            <td>{{ rejected_requests }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Waiting For Donor</th>
+
+                            <td>{{ waiting_requests }}</td>
+
+                        </tr>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-success text-white">
+
+                    Blood Inventory
+
+                </div>
+
+                <div class="card-body">
+
+                    <h3>{{ total_inventory }}</h3>
+
+                    <p>Total Blood Groups Available</p>
+
+                    <h5 class="text-danger">
+
+                        Low-stock groups : {{ low_stock }}
+
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br>
+
+    <!-- Recent Requests -->
+
+    <div class="card shadow">
+
+        <div class="card-header bg-dark text-white">
+
+            Recent Blood Requests
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-striped">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Patient</th>
+
+                        <th>Blood Group</th>
+
+                        <th>Units</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for request in recent_requests %}
+
+                    <tr>
+
+                        <td>{{ request.patient_name }}</td>
+
+                        <td>{{ request.blood_group }}</td>
+
+                        <td>{{ request.units }}</td>
+
+                        <td>
+
+                            {% if request.status=="Approved" %}
+
+                                <span class="badge bg-success">
+
+                                    Approved
+
+                                </span>
+
+                            {% elif request.status=="Pending" %}
+
+                                <span class="badge bg-warning">
+
+                                    Pending
+
+                                </span>
+
+                            {% elif request.status=="Rejected" %}
+
+                                <span class="badge bg-danger">
+
+                                    Rejected
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-info">
+
+                                    Waiting
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager, delete_button with context %}
+{% block title %}Hospitals{% endblock %}
+{% block content %}
+{% set role = current_user.role.name|lower %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div><h2 class="fw-bold text-danger"><i class="bi bi-hospital"></i> Hospitals</h2>
+      <p class="text-muted mb-0">Verify new hospitals, suspend misuse, and review each hospital's activity.</p></div>
+    <a href="{{ url_for('hospital.add') }}" class="btn btn-danger"><i class="bi bi-plus-circle"></i> Add Hospital</a>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card bg-danger text-white"><div class="card-body text-center"><h6>Total</h6><h2>{{ stats.total }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-success text-white"><div class="card-body text-center"><h6>Verified / active</h6><h2>{{ stats.active }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-warning"><div class="card-body text-center"><h6>Awaiting verification</h6><h2>{{ stats.pending }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card bg-secondary text-white"><div class="card-body text-center"><h6>Suspended</h6><h2>{{ stats.suspended }}</h2></div></div></div>
+  </div>
+  <div class="card shadow-sm mb-4"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md"><label class="form-label small text-muted mb-1" for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ q }}" class="form-control" placeholder="Name, city or registration number" maxlength="100"></div>
+      <div class="col-6 col-md-auto"><label class="form-label small text-muted mb-1" for="status">Status</label>
+        <select id="status" name="status" class="form-select"><option value="">All</option>
+          {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status else '' }}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button class="btn btn-danger" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('hospital.index') }}">Reset</a></div>
+    </form>
+  </div></div>
+  <div class="card shadow border-0">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-table"></i> Hospital registry</h5></div>
+    <div class="card-body">
+      {% if hospitals %}
+      <div class="table-responsive"><table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>Hospital</th><th>Reg. no.</th><th>City</th><th>Contact</th><th>Status</th><th class="text-center">Actions</th></tr></thead>
+        <tbody>
+        {% for h in hospitals %}
+        <tr><td><strong>{{ h.name }}</strong></td><td>{{ h.registration_no or '—' }}</td><td>{{ h.city or '—' }}</td>
+          <td>{{ h.contact_number or '—' }}<br><small class="text-muted">{{ h.contact_person or '' }}</small></td>
+          <td><span class="badge {{ 'bg-success' if h.status == 'Active' else 'bg-warning text-dark' if h.status == 'Pending' else 'bg-secondary' }}">{{ h.status or 'Unknown' }}</span></td>
+          <td class="text-center text-nowrap">
+            <a href="{{ url_for('hospital.view', id=h.id) }}" class="btn btn-info btn-sm text-white" title="View"><i class="bi bi-eye"></i></a>
+            <a href="{{ url_for('hospital.edit', id=h.id) }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil-square"></i></a>
+            {% if h.status != 'Active' %}
+            <form method="post" action="{{ url_for('hospital.set_status', id=h.id) }}" class="d-inline" data-confirm="Verify / activate {{ h.name }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="Active">
+              <button class="btn btn-success btn-sm" type="submit" title="Verify / activate"><i class="bi bi-patch-check"></i></button></form>
+            {% else %}
+            <form method="post" action="{{ url_for('hospital.set_status', id=h.id) }}" class="d-inline" data-confirm="Suspend {{ h.name }}? It will not be able to raise new requests.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="Suspended">
+              <button class="btn btn-secondary btn-sm" type="submit" title="Suspend"><i class="bi bi-slash-circle"></i></button></form>
+            {% endif %}
+            {% if role == 'admin' %}{{ delete_button(url_for('hospital.delete', id=h.id), 'Delete this hospital?') }}{% endif %}
+          </td></tr>
+        {% endfor %}
+        </tbody></table></div>
+      {{ pager(pagination) }}
+      {% else %}
+      <div class="text-center py-5 text-muted"><img src="{{ url_for('static', filename='images/logo.png') }}" width="80" class="mb-3" alt="Logo"><h5>No hospitals found</h5></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

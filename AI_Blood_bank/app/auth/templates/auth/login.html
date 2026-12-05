@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* Background */
+
+body{
+    background:linear-gradient(135deg,#f5f7fa,#e9ecef);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+}
+
+/* Watermark Logo */
+
+body::before{
+
+    content:"";
+
+    position:fixed;
+
+    top:50%;
+
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    width:550px;
+
+    height:550px;
+
+    background:url("{{ url_for('static', filename='images/logo.png') }}") center center no-repeat;
+
+    background-size:contain;
+
+    opacity:.04;
+
+    z-index:-1;
+
+    pointer-events:none;
+
+}
+
+/* Login Card */
+
+.login-card{
+
+    border:none;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    background:rgba(255,255,255,.96);
+
+    backdrop-filter:blur(10px);
+
+    box-shadow:0 15px 35px rgba(0,0,0,.15);
+
+}
+
+/* Header */
+
+.login-header{
+
+    background:linear-gradient(135deg,#dc3545,#8b0000);
+
+}
+
+/* Logo */
+
+.login-logo{
+
+    width:90px;
+
+    height:90px;
+
+    border-radius:50%;
+
+    background:#fff;
+
+    padding:8px;
+
+    object-fit:contain;
+
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+
+}
+
+/* Inputs */
+
+.form-control{
+
+    border-radius:10px;
+
+    padding:12px;
+
+}
+
+/* Login Button */
+
+.btn-login{
+
+    background:#dc3545;
+
+    color:#fff;
+
+    border:none;
+
+    border-radius:10px;
+
+    padding:12px;
+
+    font-weight:600;
+
+}
+
+.btn-login:hover{
+
+    background:#b30000;
+
+    color:#fff;
+
+}
+
+</style>
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-5 col-md-7">
+
+            <!-- Flash Messages -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category,message in messages %}
+
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+
+                {{ message }}
+
+                <button class="btn-close"
+                        data-bs-dismiss="alert"></button>
+
+            </div>
+
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Login Card -->
+
+            <div class="card login-card">
+
+                <div class="card-header login-header text-center text-white py-4">
+
+                    <img src="{{ url_for('static', filename='images/logo.png') }}"
+                         class="login-logo mb-3"
+                         alt="UM Blood Bank">
+
+                    <h3 class="fw-bold mb-1">
+
+                        UM Blood Bank
+
+                    </h3>
+
+                    <p class="mb-0">
+
+                        Blood Bank Management System
+
+                    </p>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <!-- Email -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+
+                                <i class="bi bi-envelope-fill text-danger"></i>
+
+                                Email Address
+
+                            </label>
+
+                            {{ form.email(class="form-control",
+                            placeholder="Enter your email") }}
+
+                        </div>
+
+                        <!-- Password -->
+
+                        <div class="mb-4">
+
+                            <label class="form-label">
+
+                                <i class="bi bi-lock-fill text-danger"></i>
+
+                                Password
+
+                            </label>
+
+                            <div class="input-group">
+
+                                {{ form.password(class="form-control",
+                                id="password",
+                                placeholder="Enter your password") }}
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        onclick="togglePassword()">
+
+                                    <i id="eyeIcon"
+                                       class="bi bi-eye"></i>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        {{ form.submit(class="btn btn-login w-100") }}
+
+                    </form>
+
+                    <hr>
+
+                    <div class="text-center">
+
+                        Don't have an account?
+
+                        <a href="{{ url_for('auth.register') }}"
+                           class="text-danger fw-bold text-decoration-none">
+
+                            Register Here
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function togglePassword(){
+
+    let password=document.getElementById("password");
+
+    let eye=document.getElementById("eyeIcon");
+
+    if(password.type==="password"){
+
+        password.type="text";
+
+        eye.classList.replace("bi-eye","bi-eye-slash");
+
+    }else{
+
+        password.type="password";
+
+        eye.classList.replace("bi-eye-slash","bi-eye");
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

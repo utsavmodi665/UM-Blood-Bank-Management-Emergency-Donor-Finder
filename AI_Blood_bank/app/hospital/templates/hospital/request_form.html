@@ -1,0 +1,53 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}{{ 'Edit' if editing else 'New' }} Blood Request{% endblock %}
+{% macro field(f, label, cols='col-md-6', help=None) %}
+<div class="{{ cols }} mb-3">
+  <label class="form-label fw-semibold" for="{{ f.id }}">{{ label }}</label>
+  {{ f(class="form-select" if f.type == 'SelectField' else "form-control" ~ (" is-invalid" if f.errors else "")) }}
+  {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+  {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row justify-content-center"><div class="col-xl-9">
+    <div class="card shadow border-0">
+      <div class="card-header bg-danger text-white">
+        <h4 class="mb-0"><i class="bi bi-droplet-fill"></i> {{ 'Edit request ' ~ editing.reference if editing else 'New blood request' }}</h4>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-light border"><i class="bi bi-hospital"></i> Requesting as <strong>{{ hospital.name }}</strong>.
+          For life-threatening cases choose priority <strong>Emergency</strong> &mdash; the blood bank is alerted immediately, but please also phone the blood bank.</div>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <h6 class="text-muted">Patient</h6>
+          <div class="row">
+            {{ field(form.patient_name, 'Patient name') }}
+            {{ field(form.doctor_name, 'Requesting doctor') }}
+          </div>
+          <h6 class="text-muted mt-2">Blood required</h6>
+          <div class="row">
+            {{ field(form.blood_group, 'Blood group', 'col-md-3') }}
+            {{ field(form.component, 'Component', 'col-md-3') }}
+            {{ field(form.units, 'Units required', 'col-md-3', 'Maximum 20 per request') }}
+            {{ field(form.priority, 'Priority', 'col-md-3') }}
+          </div>
+          <div class="row">
+            {{ field(form.required_date, 'Needed by (date)', 'col-md-6') }}
+            {{ field(form.contact_number, 'Contact number for this request', 'col-md-6', 'Who the blood bank should call') }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="remarks">Clinical notes / remarks</label>
+            {{ form.remarks(class="form-control", rows=3, maxlength=500) }}
+            {% for e in form.remarks.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-danger" type="submit"><i class="bi bi-send"></i> {{ 'Save changes' if editing else 'Submit request' }}</button>
+            <a class="btn btn-secondary" href="{{ url_for('hospital.request_view', id=editing.id) if editing else url_for('hospital.requests') }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

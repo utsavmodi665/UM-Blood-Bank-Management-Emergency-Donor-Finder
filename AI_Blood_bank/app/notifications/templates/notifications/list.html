@@ -1,0 +1,36 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager with context %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-danger"><i class="bi bi-bell"></i> Notifications</h2>
+    {% if notifications %}
+    <form method="post" action="{{ url_for('notifications.mark_all_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-check2-all"></i> Mark all read</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card shadow border-0"><div class="list-group list-group-flush">
+    {% for n in notifications %}
+    <div class="list-group-item d-flex justify-content-between align-items-start gap-3 {{ '' if n.is_read else 'bg-danger bg-opacity-10' }}">
+      <div>
+        <div class="fw-semibold">{{ n.title }} {% if not n.is_read %}<span class="badge bg-danger">New</span>{% endif %}</div>
+        <div>{{ n.message }}</div>
+        <small class="text-muted">{{ n.created_at.strftime('%d %b %Y %H:%M') }} UTC</small>
+      </div>
+      {% if not n.is_read %}
+      <form method="post" action="{{ url_for('notifications.mark_read', id=n.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="list-group-item text-center text-muted py-5">You have no notifications.</div>
+    {% endfor %}
+  </div></div>
+  {{ pager(pagination) }}
+</div>
+{% endblock %}

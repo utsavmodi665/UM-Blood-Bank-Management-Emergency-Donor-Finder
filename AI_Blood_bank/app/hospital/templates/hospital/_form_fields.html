@@ -1,0 +1,8 @@
+{% for f, label, cols in [(form.name,'Hospital name','col-md-8'),(form.registration_no,'Registration number','col-md-4'),
+   (form.city,'City','col-md-4'),(form.contact_person,'Contact person','col-md-4'),(form.email,'Email','col-md-4'),
+   (form.contact_number,'Contact number','col-md-6'),(form.emergency_contact,'24x7 emergency contact','col-md-6')] %}
+<div class="{{ cols }} mb-3"><label class="form-label fw-semibold" for="{{ f.id }}">{{ label }}</label>
+  {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+  {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+{% endfor %}
+<div class="col-12 mb-3"><label class="form-label fw-semibold" for="address">Address</label>{{ form.address(class="form-control", rows=3) }}</div>

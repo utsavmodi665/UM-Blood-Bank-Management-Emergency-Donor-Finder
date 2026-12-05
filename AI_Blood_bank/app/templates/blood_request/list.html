@@ -1,0 +1,108 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager, select_filter, status_badge, delete_button with context %}
+{% block title %}Blood Requests{% endblock %}
+{% block content %}
+{% set role = current_user.role.name|lower %}
+{% set is_staff = role in ['admin', 'blood bank'] %}
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-danger"><i class="bi bi-droplet-half"></i> {{ 'Blood Request Management' if is_staff else 'My Blood Requests' }}</h2>
+            <p class="text-muted mb-0">{{ 'Review, approve and issue blood requests.' if is_staff else 'Create requests and track their status.' }}</p>
+        </div>
+        <a href="{{ url_for('blood_request.add') }}" class="btn btn-danger"><i class="bi bi-plus-circle"></i> New Request</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-6"><div class="card shadow border-0 bg-danger text-white"><div class="card-body text-center">
+            <i class="bi bi-file-earmark-medical display-6"></i><h6 class="mt-2">Total</h6><h2>{{ stats.total }}</h2></div></div></div>
+        <div class="col-lg-3 col-6"><div class="card shadow border-0 bg-warning"><div class="card-body text-center">
+            <i class="bi bi-hourglass-split display-6"></i><h6 class="mt-2">Pending</h6><h2>{{ stats.pending }}</h2></div></div></div>
+        <div class="col-lg-3 col-6"><div class="card shadow border-0 bg-success text-white"><div class="card-body text-center">
+            <i class="bi bi-check-circle-fill display-6"></i><h6 class="mt-2">Issued</h6><h2>{{ stats.issued }}</h2></div></div></div>
+        <div class="col-lg-3 col-6"><div class="card shadow border-0 bg-secondary text-white"><div class="card-body text-center">
+            <i class="bi bi-person-check-fill display-6"></i><h6 class="mt-2">Waiting for donor</h6><h2>{{ stats.waiting }}</h2></div></div></div>
+    </div>
+
+    <div class="card shadow-sm mb-4"><div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md">
+                <label class="form-label small text-muted mb-1" for="q">Search</label>
+                <input type="search" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Patient, hospital or doctor" maxlength="100">
+            </div>
+            {{ select_filter('status', 'Status', statuses, filters.status) }}
+            {{ select_filter('blood_group', 'Blood group', blood_groups, filters.blood_group) }}
+            {{ select_filter('priority', 'Priority', ['Low', 'Normal', 'High', 'Emergency'], filters.priority) }}
+            <div class="col-auto">
+                <button class="btn btn-danger" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('blood_request.index') }}">Reset</a>
+            </div>
+        </form>
+    </div></div>
+
+    <div class="card shadow border-0">
+        <div class="card-header bg-danger text-white"><h5 class="mb-0"><i class="bi bi-table"></i> Blood Requests</h5></div>
+        <div class="card-body">
+            {% if requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light"><tr>
+                        <th>ID</th><th>Patient</th><th>Hospital</th><th>Group</th><th>Component</th><th>Units</th><th>Priority</th><th>Status</th><th class="text-center">Actions</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for req in requests %}
+                    {% set open = req.status in ['Pending', 'Waiting for Donor'] %}
+                    <tr>
+                        <td>{{ req.id }}</td>
+                        <td><strong>{{ req.patient_name }}</strong></td>
+                        <td>{{ req.hospital_name or '—' }}</td>
+                        <td><span class="badge bg-danger">{{ req.blood_group }}</span></td>
+                        <td>{{ req.component }}</td>
+                        <td>{{ req.units }}</td>
+                        <td>
+                            {% if req.priority == 'Emergency' %}<span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> Emergency</span>
+                            {% elif req.priority == 'High' %}<span class="badge bg-warning text-dark">High</span>
+                            {% elif req.priority == 'Low' %}<span class="badge bg-light text-dark border">Low</span>
+                            {% else %}<span class="badge bg-info">Normal</span>{% endif %}
+                        </td>
+                        <td>{{ status_badge(req.status) }}</td>
+                        <td class="text-center text-nowrap">
+                            <a href="{{ url_for('blood_request.view', id=req.id) }}" class="btn btn-info btn-sm text-white" title="View"><i class="bi bi-eye"></i></a>
+                            {% if open %}
+                                {% if is_staff %}
+                                <a href="{{ url_for('ai.recommend', id=req.id) }}" class="btn btn-primary btn-sm" title="Find donor matches"><i class="bi bi-cpu"></i></a>
+                                {% endif %}
+                                <a href="{{ url_for('blood_request.edit', id=req.id) }}" class="btn btn-warning btn-sm text-dark" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                {% if is_staff %}
+                                <form method="post" action="{{ url_for('blood_request.approve', id=req.id) }}" class="d-inline" data-confirm="Approve and issue {{ req.units }} unit(s) of {{ req.blood_group }}?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-success btn-sm" title="Approve &amp; allocate"><i class="bi bi-check-circle"></i></button>
+                                </form>
+                                {% endif %}
+                                <form method="post" action="{{ url_for('blood_request.reject', id=req.id) }}" class="d-inline" {% if is_staff %}data-prompt="Reason for rejecting this request (shown to the requester):"{% else %}data-confirm="Cancel this request?"{% endif %}>
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm" title="{{ 'Reject' if is_staff else 'Cancel request' }}"><i class="bi bi-x-circle"></i></button>
+                                </form>
+                            {% endif %}
+                            {% if role == 'admin' and req.status != 'Issued' %}
+                                {{ delete_button(url_for('blood_request.delete', id=req.id), 'Delete this request permanently?') }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {{ pager(pagination) }}
+            {% else %}
+            <div class="text-center py-5">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" width="80" class="mb-3" alt="Logo">
+                <h4 class="text-muted">No blood requests found</h4>
+                <p class="text-muted">{{ 'Try changing the filters.' if filters.q or filters.status or filters.blood_group or filters.priority else 'Start by creating the first blood request.' }}</p>
+                <a href="{{ url_for('blood_request.add') }}" class="btn btn-danger"><i class="bi bi-plus-circle"></i> Create Blood Request</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

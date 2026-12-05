@@ -1,0 +1,22 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Blood Availability{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold text-danger"><i class="bi bi-grid-3x3-gap"></i> Blood Availability</h2>
+  <p class="text-muted">Indicative live availability at the blood bank (non-expired stock). Exact quantities are not shown; availability does not reserve units &mdash; submit a request to secure blood.</p>
+  {% include "hospital/_banner.html" %}
+  <div class="card shadow border-0"><div class="card-body"><div class="table-responsive">
+    <table class="table table-bordered align-middle text-center mb-0">
+      <thead class="table-light"><tr><th class="text-start">Component</th>{% for g in groups %}<th>{{ g }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for comp in components %}
+      <tr><th class="text-start">{{ comp }}</th>
+        {% for g in groups %}{% set st = matrix[comp][g] %}
+        <td><span class="badge {{ 'bg-success' if st == 'Available' else 'bg-warning text-dark' if st == 'Limited' else 'bg-secondary' }}">{{ st }}</span></td>
+        {% endfor %}</tr>
+      {% endfor %}
+      </tbody></table></div>
+    <div class="mt-3"><a class="btn btn-danger {{ 'disabled' if hospital.status != 'Active' else '' }}" href="{{ url_for('hospital.request_new') }}"><i class="bi bi-plus-circle"></i> New blood request</a></div>
+  </div></div>
+</div>
+{% endblock %}

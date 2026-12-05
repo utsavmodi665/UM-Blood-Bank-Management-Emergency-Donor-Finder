@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* Background */
+
+body{
+    background:linear-gradient(135deg,#f5f7fa,#e9ecef);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+}
+
+/* Watermark */
+
+body::before{
+
+    content:"";
+
+    position:fixed;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    width:550px;
+    height:550px;
+
+    background:url("{{ url_for('static', filename='images/logo.png') }}") center center no-repeat;
+
+    background-size:contain;
+
+    opacity:.04;
+
+    z-index:-1;
+
+    pointer-events:none;
+
+}
+
+/* Card */
+
+.register-card{
+
+    border:none;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    background:rgba(255,255,255,.96);
+
+    backdrop-filter:blur(10px);
+
+    box-shadow:0 15px 35px rgba(0,0,0,.15);
+
+}
+
+/* Header */
+
+.register-header{
+
+    background:linear-gradient(135deg,#dc3545,#8b0000);
+
+}
+
+/* Logo */
+
+.register-logo{
+
+    width:90px;
+
+    height:90px;
+
+    border-radius:50%;
+
+    background:#fff;
+
+    padding:8px;
+
+    object-fit:contain;
+
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+
+}
+
+/* Inputs */
+
+.form-control,
+.form-select{
+
+    border-radius:10px;
+
+    padding:12px;
+
+}
+
+/* Button */
+
+.btn-register{
+
+    background:#dc3545;
+
+    color:#fff;
+
+    border:none;
+
+    border-radius:10px;
+
+    padding:12px;
+
+    font-weight:600;
+
+}
+
+.btn-register:hover{
+
+    background:#b30000;
+
+    color:#fff;
+
+}
+
+</style>
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-6 col-md-8">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+            {% endwith %}
+            <div class="card register-card">
+
+                <div class="card-header register-header text-center text-white py-4">
+
+                    <img src="{{ url_for('static', filename='images/logo.png') }}"
+                         class="register-logo mb-3"
+                         alt="UM Blood Bank">
+
+                    <h3 class="fw-bold mb-1">
+                        UM Blood Bank
+                    </h3>
+
+                    <p class="mb-0">
+                        Blood Bank Management System
+                    </p>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person-fill text-danger"></i>
+                                Full Name
+                            </label>
+
+                            {{ form.full_name(class="form-control", placeholder="Enter your full name") }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-envelope-fill text-danger"></i>
+                                Email Address
+                            </label>
+
+                            {{ form.email(class="form-control", placeholder="Enter your email") }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-telephone-fill text-danger"></i>
+                                Phone Number
+                            </label>
+
+                            {{ form.phone(class="form-control", placeholder="Enter your phone number") }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person-badge-fill text-danger"></i>
+                                Role
+                            </label>
+
+                            {{ form.role(class="form-select", id="role") }}
+                            <div class="form-text">Hospital and Blood Bank accounts must be approved by an administrator before first sign-in.</div>
+
+                        </div>
+
+                        <div id="hospitalFields" class="border rounded p-3 mb-3 bg-light" style="display:none">
+                            <h6 class="text-danger"><i class="bi bi-hospital"></i> Hospital details</h6>
+                            <p class="small text-muted">Used by the blood bank to verify your hospital. If your hospital is already registered, use the same registration number to join it.</p>
+                            <div class="mb-2"><label class="form-label fw-semibold">Hospital name</label>{{ form.hospital_name(class="form-control", placeholder="Official hospital name") }}</div>
+                            <div class="mb-2"><label class="form-label fw-semibold">Registration number</label>{{ form.registration_no(class="form-control", placeholder="Government / licence registration no.") }}</div>
+                            <div class="mb-2"><label class="form-label fw-semibold">City</label>{{ form.hospital_city(class="form-control") }}</div>
+                            <div class="mb-0"><label class="form-label fw-semibold">Address</label>{{ form.hospital_address(class="form-control") }}</div>
+                        </div>
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-lock-fill text-danger"></i>
+                                Password
+                            </label>
+
+                            <div class="input-group">
+
+                                {{ form.password(class="form-control",
+                                id="password",
+                                placeholder="8+ characters, letters and numbers") }}
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        onclick="togglePassword('password','eye1')">
+
+                                    <i id="eye1" class="bi bi-eye"></i>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-shield-lock-fill text-danger"></i>
+                                Confirm Password
+                            </label>
+
+                            <div class="input-group">
+
+                                {{ form.confirm_password(class="form-control",
+                                id="confirm_password",
+                                placeholder="Confirm password") }}
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        onclick="togglePassword('confirm_password','eye2')">
+
+                                    <i id="eye2" class="bi bi-eye"></i>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        {{ form.submit(class="btn btn-register w-100") }}
+
+                    </form>
+
+                    <hr>
+
+                    <div class="text-center">
+
+                        Already have an account?
+
+                        <a href="{{ url_for('auth.login') }}"
+                           class="text-danger fw-bold text-decoration-none">
+
+                            Login Here
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function togglePassword(fieldId, eyeId){
+
+    const field = document.getElementById(fieldId);
+    const eye = document.getElementById(eyeId);
+
+    if(field.type === "password"){
+
+        field.type = "text";
+        eye.classList.replace("bi-eye","bi-eye-slash");
+
+    }else{
+
+        field.type = "password";
+        eye.classList.replace("bi-eye-slash","bi-eye");
+
+    }
+
+}
+
+
+(function(){
+    var role=document.getElementById("role"), box=document.getElementById("hospitalFields");
+    function sync(){ box.style.display = (role.value==="hospital") ? "block" : "none"; }
+    if(role){ role.addEventListener("change", sync); sync(); }
+})();
+</script>
+
+{% endblock %}

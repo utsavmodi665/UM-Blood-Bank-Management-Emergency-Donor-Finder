@@ -1,0 +1,37 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Hospital Profile{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold text-danger"><i class="bi bi-hospital"></i> Hospital Profile</h2>
+  {% include "hospital/_banner.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7"><div class="card shadow border-0">
+      <div class="card-header bg-danger text-white"><h5 class="mb-0">Contact details</h5></div>
+      <div class="card-body">
+        <dl class="row"><dt class="col-sm-4">Hospital</dt><dd class="col-sm-8">{{ hospital.name }}</dd>
+          <dt class="col-sm-4">Registration no.</dt><dd class="col-sm-8">{{ hospital.registration_no or '—' }}</dd>
+          <dt class="col-sm-4">Status</dt><dd class="col-sm-8">{{ hospital.status }}{% if hospital.verified_at %} (verified {{ hospital.verified_at.strftime('%d %b %Y') }}){% endif %}</dd></dl>
+        <p class="small text-muted">The hospital name and registration number can only be changed by the blood bank.</p>
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          {% for f, label in [(form.contact_person,'Contact person'),(form.contact_number,'Contact number'),(form.emergency_contact,'24x7 emergency contact'),(form.email,'Email'),(form.city,'City')] %}
+          <div class="mb-3"><label class="form-label fw-semibold" for="{{ f.id }}">{{ label }}</label>
+            {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+            {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+          {% endfor %}
+          <div class="mb-3"><label class="form-label fw-semibold" for="address">Address</label>{{ form.address(class="form-control", rows=3) }}</div>
+          <button class="btn btn-danger" type="submit"><i class="bi bi-check-circle"></i> Save profile</button>
+        </form>
+      </div></div></div>
+    <div class="col-lg-5"><div class="card shadow border-0">
+      <div class="card-header bg-danger text-white"><h5 class="mb-0">Hospital team</h5></div>
+      <ul class="list-group list-group-flush">
+        {% for u in team %}<li class="list-group-item d-flex justify-content-between"><span>{{ u.full_name }}<br><small class="text-muted">{{ u.email }}</small></span>
+          <span class="badge {{ 'bg-success' if u.is_active else 'bg-warning text-dark' }} align-self-center">{{ 'Active' if u.is_active else 'Pending' }}</span></li>
+        {% endfor %}
+      </ul>
+      <div class="card-body small text-muted">Colleagues join by registering with your hospital's registration number; the blood bank approves each account.</div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "layouts/admin_base.html" %}
+{% block title %}Donor Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <h2 class="fw-bold text-danger"><i class="bi bi-person-heart"></i> Welcome, {{ current_user.full_name }}</h2>
+  <p class="text-muted">Thank you for being a blood donor.</p>
+  {% if not profile %}
+  <div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span>You have not completed your donor profile yet. Blood banks cannot contact you until you do.</span>
+    <a class="btn btn-danger btn-sm" href="{{ url_for('donor.add') }}">Create donor profile</a>
+  </div>
+  {% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Blood group</h6><h2><span class="badge bg-danger">{{ profile.blood_group }}</span></h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Availability</h6>
+      <h5>{% if profile.available %}<span class="badge bg-success">Available</span>{% else %}<span class="badge bg-secondary">Unavailable</span>{% endif %}</h5></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Last donation</h6><h5>{{ profile.last_donation.strftime('%d %b %Y') if profile.last_donation else 'Never' }}</h5></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Eligible to donate</h6>
+      <h5>{% if eligible %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-warning text-dark">Not yet</span>{% endif %}</h5></div></div></div>
+  </div>
+  {% if not eligible and reason %}<div class="alert alert-info">{{ reason }}</div>{% endif %}
+  <div class="d-flex gap-2 mb-4">
+    <a class="btn btn-warning" href="{{ url_for('donor.edit', id=profile.id) }}"><i class="bi bi-pencil-square"></i> Update my profile / availability</a>
+  </div>
+  <div class="card shadow border-0">
+    <div class="card-header bg-danger text-white"><h5 class="mb-0">My donation history</h5></div>
+    <div class="card-body"><div class="table-responsive"><table class="table mb-0">
+      <thead><tr><th>Date</th><th>Component</th><th>Units</th></tr></thead>
+      <tbody>{% for d in history %}<tr><td>{{ d.donation_date.strftime('%d %b %Y') if d.donation_date else '—' }}</td><td>{{ d.component }}</td><td>{{ d.units }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-center text-muted py-4">No donations recorded yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

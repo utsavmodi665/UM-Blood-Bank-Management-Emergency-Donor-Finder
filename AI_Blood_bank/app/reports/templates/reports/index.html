@@ -1,0 +1,272 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}
+Reports Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">📊 Reports Dashboard</h2>
+            <p class="text-muted">System-wide analytics and statistics</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-danger text-white">
+                <div class="card-body text-center">
+                    <h6>Total Donors</h6>
+                    <h2>{{ total_donors }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-primary text-white">
+                <div class="card-body text-center">
+                    <h6>Blood Requests</h6>
+                    <h2>{{ total_requests }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-success text-white">
+                <div class="card-body text-center">
+                    <h6>Inventory Items</h6>
+                    <h2>{{ total_inventory }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-info text-white">
+                <div class="card-body text-center">
+                    <h6>Blood Issues</h6>
+                    <h2>{{ total_issues }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Second Row -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-warning">
+                <div class="card-body text-center">
+                    <h6>Hospitals</h6>
+                    <h2>{{ total_hospitals }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-secondary text-white">
+                <div class="card-body text-center">
+                    <h6>Users</h6>
+                    <h2>{{ total_users }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-warning">
+                <div class="card-body text-center">
+                    <h6>Pending Requests</h6>
+                    <h2 class="text-dark">{{ pending_requests }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card shadow border-0 bg-success text-white">
+                <div class="card-body text-center">
+                    <h6>Approved / Issued</h6>
+                    <h2>{{ approved_requests }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Period filter, totals and exports -->
+    <div class="card shadow-sm mb-4"><div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-6 col-md-auto"><label class="form-label small text-muted mb-1" for="from">From</label>
+                <input type="date" id="from" name="from" class="form-control" value="{{ start or '' }}"></div>
+            <div class="col-6 col-md-auto"><label class="form-label small text-muted mb-1" for="to">To</label>
+                <input type="date" id="to" name="to" class="form-control" value="{{ end or '' }}"></div>
+            <div class="col-auto"><button class="btn btn-danger" type="submit"><i class="bi bi-funnel"></i> Apply</button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('reports.index') }}">Reset</a></div>
+        </form>
+        <p class="text-muted small mt-2 mb-0">The period applies to requests, issues and donations. Donors, hospitals, users and stock are current totals.</p>
+        <hr>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="fw-semibold me-2"><i class="bi bi-download"></i> Export CSV:</span>
+            {% for kind, label in [('requests','Requests'),('issues','Issues'),('donations','Donations'),('inventory','Inventory'),('donors','Donors')] %}
+            <a class="btn btn-sm btn-outline-danger" href="{{ url_for('reports.export', kind=kind, **date_args) }}">{{ label }}</a>
+            {% endfor %}
+        </div>
+    </div></div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Units donated</h6><h2>{{ units_donated }}</h2></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Units issued</h6><h2>{{ units_issued }}</h2></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Expired units on record</h6><h2>{{ expired_units }}</h2></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Rejected requests</h6><h2>{{ rejected_requests }}</h2></div></div></div>
+    </div>
+    <!-- Charts -->
+    <div class="row mt-4">
+
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Blood Group Stock Levels</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="bloodStockChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Request Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="requestStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="card shadow mt-4">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Blood Group Inventory Summary</h5>
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-danger">
+                    <tr>
+                        <th>Blood Group</th>
+                        <th>Total Units</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for group, units in blood_group_stats %}
+
+                    <tr>
+                        <td>
+                            <span class="badge bg-danger">{{ group }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ units or 0 }}</strong>
+                        </td>
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="2" class="text-center">
+                            No inventory data available.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const bloodLabels = [
+{% for g, u in blood_group_stats %}
+'{{ g }}',
+{% endfor %}
+];
+
+const bloodData = [
+{% for g, u in blood_group_stats %}
+{{ u or 0 }},
+{% endfor %}
+];
+
+new Chart(document.getElementById('bloodStockChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: bloodLabels,
+        datasets: [{
+            label: 'Available Units',
+            data: bloodData,
+            backgroundColor: '#dc3545'
+        }]
+    },
+
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+
+});
+
+new Chart(document.getElementById('requestStatusChart'), {
+
+    type: 'doughnut',
+
+    data: {
+        labels: ['Pending', 'Approved', 'Rejected'],
+        datasets: [{
+            data: [
+                {{ pending_requests }},
+                {{ approved_requests }},
+                {{ rejected_requests }}
+            ],
+            backgroundColor: [
+                '#ffc107',
+                '#28a745',
+                '#dc3545'
+            ]
+        }]
+    }
+
+});
+
+</script>
+
+{% endblock %}

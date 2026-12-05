@@ -1,0 +1,172 @@
+{% extends "layouts/admin_base.html" %}
+
+{% block title %}AI Donor Recommendation{% endblock %}
+
+{% block content %}
+{% if not email_ready %}
+<div class="container-fluid pt-3"><div class="alert alert-warning mb-0"><i class="bi bi-envelope-slash"></i>
+  Email sending is not configured on this server (set <code>MAIL_USERNAME</code> / <code>MAIL_PASSWORD</code> and <code>MAIL_SUPPRESS_SEND=false</code>). Contact donors by phone or enable mail to use the Email button.</div></div>
+{% endif %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-cpu-fill"></i>
+                AI Donor Recommendations
+            </h2>
+            <p class="text-muted mb-0">
+                Intelligent donor matching based on blood group, availability, and AI score.
+            </p>
+        </div>
+
+        <a href="{{ url_for('blood_request.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+<!-- Request Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-heart fs-1"></i>
+                    <h6 class="mt-2">Patient</h6>
+                    <h5>{{ request.patient_name }}</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-droplet-fill fs-1"></i>
+                    <h6 class="mt-2">Blood Group</h6>
+                    <h4>{{ request.blood_group }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-box2-heart fs-1"></i>
+                    <h6 class="mt-2">Units Required</h6>
+                    <h4>{{ request.units }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm bg-warning">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock-history fs-1"></i>
+                    <h6 class="mt-2">Status</h6>
+                    {% if request.status == "Approved" %}
+                        <span class="badge bg-success fs-6">{{ request.status }}</span>
+                    {% elif request.status == "Pending" %}
+                        <span class="badge bg-warning text-dark fs-6">{{ request.status }}</span>
+                    {% elif request.status == "Waiting for Donor" %}
+                        <span class="badge bg-warning text-dark fs-6">Waiting</span>
+                    {% elif request.status == "Rejected" %}
+                        <span class="badge bg-danger fs-6">{{ request.status }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">{{ request.status }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Donors -->
+    <div class="card shadow border-0">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-stars"></i>
+                AI Recommended Donors
+            </h5>
+            <span class="badge bg-light text-success">
+                {{ recommendations|length }} Matches Found
+            </span>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Donor</th>
+                            <th>Blood Group</th>
+                            <th>Age</th>
+                            <th>City</th>
+                            <th>Availability</th>
+                            <th width="220">AI Match Score</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recommendations %}
+                        <tr {% if loop.first %}class="table-success"{% endif %}>
+                            <td>
+                                {% if loop.first %}
+                                    🥇
+                                {% else %}
+                                    {{ loop.index }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ item.donor.user.full_name }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-danger">
+                                    {{ item.donor.blood_group }}
+                                </span>
+                            </td>
+                            <td>{{ item.donor.age or "N/A" }}</td>
+                            <td>{{ item.donor.city or "N/A" }}</td>
+                            <td>
+                                {% if item.donor.available %}
+                                    <span class="badge bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Unavailable</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="progress" style="height:22px;">
+                                    <div class="progress-bar {% if item.score >= 90 %}bg-success{% elif item.score >= 70 %}bg-primary{% elif item.score >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %}"
+                                         role="progressbar"
+                                         style="width: {{ item.score }}%;">
+                                        {{ item.score }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <form method="post" action="{{ url_for('ai.send_email', donor_id=item.donor.id, request_id=request.id) }}" class="d-inline" data-confirm="Send an urgent donation e-mail to this donor?">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-success btn-sm" {{ '' if email_ready else 'disabled title="Email is not configured"' }}>
+                                        <i class="bi bi-envelope"></i> Email
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <img src="{{ url_for('static', filename='images/logo.png') }}" width="80" class="mb-3" alt="Logo">
+                                <h5 class="text-muted">No Suitable Donors Found</h5>
+                                <p class="text-muted mb-0">No active, medically compatible donors matching this blood group are currently available.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

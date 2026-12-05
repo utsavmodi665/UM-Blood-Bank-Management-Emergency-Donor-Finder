@@ -1,0 +1,58 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import pager, select_filter, status_badge with context %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div><h2 class="fw-bold text-danger"><i class="bi bi-droplet-fill"></i> Blood Requests</h2>
+      <p class="text-muted mb-0">All requests raised by {{ hospital.name }}.</p></div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-danger" href="{{ url_for('hospital.export_requests') }}"><i class="bi bi-download"></i> Export CSV</a>
+      <a class="btn btn-danger {{ 'disabled' if hospital.status != 'Active' else '' }}" href="{{ url_for('hospital.request_new') }}"><i class="bi bi-plus-circle"></i> New request</a>
+    </div>
+  </div>
+  {% include "hospital/_banner.html" %}
+  <div class="card shadow-sm mb-4"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md"><label class="form-label small text-muted mb-1" for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Patient or doctor" maxlength="100"></div>
+      {{ select_filter('status', 'Status', statuses, filters.status) }}
+      {{ select_filter('blood_group', 'Blood group', blood_groups, filters.blood_group) }}
+      <div class="col-auto"><button class="btn btn-danger" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('hospital.requests') }}">Reset</a></div>
+    </form>
+  </div></div>
+  <div class="card shadow border-0"><div class="card-body">
+    {% if requests %}
+    <div class="table-responsive"><table class="table table-hover align-middle">
+      <thead class="table-light"><tr><th>Ref</th><th>Patient</th><th>Blood</th><th>Units</th><th>Priority</th><th>Needed by</th><th>Status</th><th class="text-center">Actions</th></tr></thead>
+      <tbody>
+      {% for r in requests %}
+      <tr>
+        <td><a href="{{ url_for('hospital.request_view', id=r.id) }}">{{ r.reference }}</a><br><small class="text-muted">{{ r.created_at.strftime('%d %b %H:%M') }}</small></td>
+        <td><strong>{{ r.patient_name }}</strong><br><small class="text-muted">{{ r.doctor_name or '' }}</small></td>
+        <td><span class="badge bg-danger">{{ r.blood_group }}</span><br><small>{{ r.component }}</small></td>
+        <td>{{ r.units }}</td>
+        <td>{% if r.priority == 'Emergency' %}<span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> Emergency</span>
+            {% elif r.priority == 'High' %}<span class="badge bg-warning text-dark">High</span>{% else %}{{ r.priority }}{% endif %}</td>
+        <td>{{ r.required_date.strftime('%d %b %Y') if r.required_date else '—' }}</td>
+        <td>{{ status_badge(r.status) }}{% if r.decision_note and r.status in ['Rejected', 'Waiting for Donor'] %}<br><small class="text-muted">{{ r.decision_note[:60] }}</small>{% endif %}</td>
+        <td class="text-center text-nowrap">
+          <a class="btn btn-info btn-sm text-white" href="{{ url_for('hospital.request_view', id=r.id) }}" title="Open"><i class="bi bi-eye"></i></a>
+          {% if r.status in ['Pending', 'Waiting for Donor'] %}
+          <a class="btn btn-warning btn-sm" href="{{ url_for('hospital.request_edit', id=r.id) }}" title="Edit"><i class="bi bi-pencil-square"></i></a>
+          <form method="post" action="{{ url_for('hospital.request_cancel', id=r.id) }}" class="d-inline" data-confirm="Cancel request {{ r.reference }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-secondary btn-sm" type="submit" title="Cancel request"><i class="bi bi-x-circle"></i></button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody></table></div>
+    {{ pager(pagination) }}
+    {% else %}
+    <div class="text-center py-5 text-muted"><i class="bi bi-droplet display-4"></i><h5 class="mt-2">No requests found</h5></div>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

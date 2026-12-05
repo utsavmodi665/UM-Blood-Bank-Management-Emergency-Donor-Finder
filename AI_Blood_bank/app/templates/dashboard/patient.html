@@ -1,0 +1,37 @@
+{% extends "layouts/admin_base.html" %}
+{% from "includes/_macros.html" import status_badge with context %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold text-danger"><i class="bi bi-heart-pulse"></i> Welcome, {{ current_user.full_name }}</h2>
+      <p class="text-muted mb-0">Request blood and follow the status of your requests.</p>
+    </div>
+    <a class="btn btn-danger" href="{{ url_for('blood_request.add') }}"><i class="bi bi-plus-circle"></i> Request blood</a>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">My requests</h6><h2>{{ total }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Pending</h6><h2 class="text-warning">{{ counts.get('Pending', 0) }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Waiting for donor</h6><h2 class="text-secondary">{{ counts.get('Waiting for Donor', 0) }}</h2></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card shadow border-0"><div class="card-body text-center"><h6 class="text-muted">Issued</h6><h2 class="text-success">{{ counts.get('Issued', 0) }}</h2></div></div></div>
+  </div>
+  <div class="card shadow border-0">
+    <div class="card-header bg-danger text-white d-flex justify-content-between"><h5 class="mb-0">Recent requests</h5>
+      <a class="text-white" href="{{ url_for('blood_request.index') }}">View all</a></div>
+    <div class="card-body">
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>#</th><th>Patient</th><th>Group</th><th>Units</th><th>Hospital</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for r in requests %}
+          <tr><td><a href="{{ url_for('blood_request.view', id=r.id) }}">{{ r.id }}</a></td><td>{{ r.patient_name }}</td>
+              <td><span class="badge bg-danger">{{ r.blood_group }}</span></td><td>{{ r.units }}</td><td>{{ r.hospital_name or '—' }}</td>
+              <td>{{ status_badge(r.status) }}</td></tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">You have not made any requests yet.</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
