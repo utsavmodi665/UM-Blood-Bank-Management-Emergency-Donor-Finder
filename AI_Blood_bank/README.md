@@ -107,7 +107,7 @@ git clone https://github.com/utsavmodi665/UM-Blood-Bank-Management-Emergency-Don
 ### 2. Navigate to Project
 
 ```bash
-cd UM-Blood-Bank-Management-System
+cd AI_Blood_bank
 ```
 
 ### 3. Create Virtual Environment
